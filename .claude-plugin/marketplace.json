@@ -94,7 +94,8 @@
       "source": {
         "source": "git-subdir",
         "url": "QuintinBotes/proofmesh",
-        "path": "packages/proofmesh-plugin"
+        "path": "packages/proofmesh-plugin",
+        "ref": "v0.1.0"
       },
       "description": "Proofmesh for Claude Code: a local code graph that cites the file and line behind every fact. Find symbols, trace paths, measure impact, and verify absence claims before asserting them.",
       "category": "development",
