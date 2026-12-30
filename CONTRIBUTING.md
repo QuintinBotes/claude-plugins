@@ -45,7 +45,10 @@ Use this for skills and small plugins with no build step.
 2. Put tests in `plugins/my-plugin/test/*.test.mjs`; CI runs them with
    `node --test`. Keep a `CHANGELOG.md`, and raise `version` in `plugin.json`
    with every change users should receive.
-3. Run `claude plugin validate --strict ./plugins/my-plugin`.
+3. Run `bash scripts/hosts-check.sh plugins/my-plugin` and add the same line to
+   `.github/workflows/validate.yml`. It asks each of Claude Code, Codex and
+   Muse that is installed whether it accepts the plugin, and names the ones it
+   skipped. CI has no Muse, so run it on a machine that does before a release.
 4. Add an entry with `"source": "./plugins/my-plugin"`.
 
 ## Before opening a pull request

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { claudeHook, commit, containsTerm, git, makeRepo, ME, setup, WORK } from './helpers.mjs';
+import { fileURLToPath } from 'node:url';
+import { claudeHook, commit, containsTerm, git, makeRepo, ME, setup, tempDir, WORK } from './helpers.mjs';
 
 const PR_WITH_TERM = `gh pr create --title "Add widget support" --body "$(cat <<'EOF'
 ## Summary
@@ -305,4 +307,20 @@ test('a check that would outlast the hook timeout is denied, not let through', (
   const slow = { ...env, PUBLISH_GUARD_HOOK_BUDGET_MS: '1' };
   assertDenied(claudeHook('git push origin main', { env: slow, cwd: dir }), /took longer/);
   assertSilent(claudeHook('ls', { env: slow, cwd: dir }));
+});
+
+test('the hooks run in shell form, which every host accepts, from a plugin folder with a space in its path', () => {
+  const { env } = setup();
+  const root = join(tempDir(), 'plugin folder');
+  cpSync(fileURLToPath(new URL('..', import.meta.url)), root, { recursive: true });
+  const { hooks } = JSON.parse(readFileSync(join(root, 'hooks', 'hooks.json'), 'utf8'));
+  const handlers = hooks.PreToolUse.flatMap((entry) => entry.hooks);
+  assert.equal(handlers.length, 2);
+  const input = JSON.stringify({ tool_name: 'mcp__github__create_issue', tool_input: { owner: 'octo-owner', title: 'AcmeWidget' } });
+  for (const handler of handlers) {
+    assert.equal(handler.args, undefined, 'Muse refuses a plugin whose hook has args');
+    const res = spawnSync('sh', ['-c', handler.command], { env: { ...env, CLAUDE_PLUGIN_ROOT: root }, cwd: env.HOME, input, encoding: 'utf8' });
+    assert.equal(res.status, 0, res.stderr);
+    assert.equal(JSON.parse(res.stdout).hookSpecificOutput.permissionDecision, 'deny');
+  }
 });
