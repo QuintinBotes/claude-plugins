@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Muse accepts the plugin, as Claude Code and Codex did: its two hooks are now
+  one shell command each, because Muse refuses a plugin whose hook has a
+  separate `args` list. What the hooks check has not changed.
+
 ## 0.1.2
 
 - A private term made of several alphanumeric tokens (`/Users/jdoe`,
